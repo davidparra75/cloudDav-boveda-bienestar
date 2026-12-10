@@ -1,0 +1,50 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LeerConfiguracion",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketVersioning",
+        "s3:GetLifecycleConfiguration",
+        "s3:GetReplicationConfiguration",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetBucketPolicy",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:GetBucketOwnershipControls",
+        "s3:GetBucketTagging",
+        "s3:GetBucketNotification",
+        "s3:ListBucket",
+        "s3:ListBucketVersions"
+      ],
+      "Resource": [
+        "arn:aws:s3:::bienestar-docs-primario-<ID_CUENTA>",
+        "arn:aws:s3:::bienestar-docs-replica-<ID_CUENTA>"
+      ]
+    },
+    {
+      "Sid": "LeerEtiquetasNoContenido",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObjectTagging",
+        "s3:GetObjectVersionTagging"
+      ],
+      "Resource": [
+        "arn:aws:s3:::bienestar-docs-primario-<ID_CUENTA>/*",
+        "arn:aws:s3:::bienestar-docs-replica-<ID_CUENTA>/*"
+      ]
+    },
+    {
+      "Sid": "NuncaAbrirDocumentos",
+      "Effect": "Deny",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion"
+      ],
+      "Resource": [
+        "arn:aws:s3:::bienestar-docs-primario-<ID_CUENTA>/*",
+        "arn:aws:s3:::bienestar-docs-replica-<ID_CUENTA>/*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  cloudDav - Boveda de Bienestar (Caso 07). Pila caso07-replica.
+  Bucket replica en Oregon (us-west-2): versionado, cifrado, solo HTTPS,
+  sin acceso publico y ciclo de vida a Deep Archive. SE CREA PRIMERO.
+
+Parameters:
+  NombreBase:
+    Type: String
+    Default: bienestar-docs
+    AllowedPattern: "^[a-z0-9][a-z0-9-]{2,30}$"
+    Description: Prefijo de los buckets (minusculas, numeros y guiones). Debe ser igual en ambas pilas.
+
+Rules:
+  SoloOregon:
+    Assertions:
+      - Assert: !Equals [!Ref "AWS::Region", "us-west-2"]
+        AssertDescription: Esta pila debe desplegarse en us-west-2 (Oregon).
+
+Resources:
+  BucketReplica:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    Properties:
+      BucketName: !Sub "${NombreBase}-replica-${AWS::AccountId}"
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: archivar-mayores-de-2-anios
+            Status: Enabled
+            Transitions:
+              - StorageClass: DEEP_ARCHIVE
+                TransitionInDays: 730
+            NoncurrentVersionTransitions:
+              - StorageClass: GLACIER
+                TransitionInDays: 30
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 365
+              NewerNoncurrentVersions: 3
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
+      Tags:
+        - Key: proyecto
+          Value: caso07-cloudDav
+        - Key: rol
+          Value: replica
+
+  PoliticaSoloHttpsReplica:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref BucketReplica
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenegarSinHTTPS
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt BucketReplica.Arn
+              - !Sub "${BucketReplica.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+Outputs:
+  NombreBucketReplica:
+    Description: Bucket replica en Oregon
+    Value: !Ref BucketReplica
+  ArnBucketReplica:
+    Value: !GetAtt BucketReplica.Arn

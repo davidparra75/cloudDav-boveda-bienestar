@@ -1,0 +1,52 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListarAmbos",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:ListBucketVersions"
+      ],
+      "Resource": [
+        "arn:aws:s3:::bienestar-docs-primario-<ID_CUENTA>",
+        "arn:aws:s3:::bienestar-docs-replica-<ID_CUENTA>"
+      ]
+    },
+    {
+      "Sid": "OperarDocumentos",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:PutObjectTagging",
+        "s3:GetObjectTagging",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:RestoreObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::bienestar-docs-primario-<ID_CUENTA>/*",
+        "arn:aws:s3:::bienestar-docs-replica-<ID_CUENTA>/*"
+      ]
+    },
+    {
+      "Sid": "NoTocarInfraestructura",
+      "Effect": "Deny",
+      "Action": [
+        "s3:PutBucketPolicy",
+        "s3:DeleteBucketPolicy",
+        "s3:PutReplicationConfiguration",
+        "s3:PutLifecycleConfiguration",
+        "s3:PutBucketVersioning",
+        "s3:PutEncryptionConfiguration",
+        "s3:DeleteBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::bienestar-docs-primario-<ID_CUENTA>",
+        "arn:aws:s3:::bienestar-docs-replica-<ID_CUENTA>"
+      ]
+    }
+  ]
+}

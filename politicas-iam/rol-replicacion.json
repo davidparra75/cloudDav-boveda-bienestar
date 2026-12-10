@@ -1,0 +1,33 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LeerOrigen",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetReplicationConfiguration",
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::bienestar-docs-primario-<ID_CUENTA>"
+    },
+    {
+      "Sid": "LeerVersionesOrigen",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObjectVersionForReplication",
+        "s3:GetObjectVersionAcl",
+        "s3:GetObjectVersionTagging"
+      ],
+      "Resource": "arn:aws:s3:::bienestar-docs-primario-<ID_CUENTA>/*"
+    },
+    {
+      "Sid": "EscribirReplicaSinBorrados",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ReplicateObject",
+        "s3:ReplicateTags"
+      ],
+      "Resource": "arn:aws:s3:::bienestar-docs-replica-<ID_CUENTA>/*"
+    }
+  ]
+}
